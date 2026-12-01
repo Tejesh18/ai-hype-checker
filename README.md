@@ -1,12 +1,24 @@
 # AI Hype Checker
 
-**How much of what big companies say about AI can actually be checked?**
+**How much of what big companies say about AI can actually be checked?** It reads every AI sentence in SEC annual reports (10-Ks) and labels it: a claim you can check, a claim you can't, a risk warning, or background.
 
-Every company says "AI" now. This reads every sentence about AI in their annual reports (10-K filings) and labels it: a claim you can check, a claim you can't, a risk warning, or background. A small AWS pipeline checks SEC EDGAR every hour, so new filings show up on their own.
+[![Live demo](https://img.shields.io/badge/live_demo-open-2ea44f?style=flat-square)](https://tejesh18.github.io/ai-hype-checker/)
+[![Tests](https://github.com/Tejesh18/ai-hype-checker/actions/workflows/tests.yml/badge.svg)](https://github.com/Tejesh18/ai-hype-checker/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![AWS](https://img.shields.io/badge/AWS_Lambda_·_S3_·_CloudFront-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 
-**Live: [tejesh18.github.io/ai-hype-checker](https://tejesh18.github.io/ai-hype-checker/)**: each company's annual report marked up like you'd mark it with a highlighter (green if you could check it, yellow if it's just a claim, red if it's a risk warning), with every sentence linked to its page in the filing. There's also a box to paste your own text and see how it reads.
+[![Searching for Apple and opening its 10-K, marked up like a highlighter](assets/demo.gif)](https://tejesh18.github.io/ai-hype-checker/)
 
-[![Each company's AI sentences as highlighter marks](assets/screenshot.png)](https://tejesh18.github.io/ai-hype-checker/)
+**Try it: [tejesh18.github.io/ai-hype-checker](https://tejesh18.github.io/ai-hype-checker/)**. Pick a company to see its 10-K marked up (green you could check, yellow you couldn't, red a risk warning), or paste your own text. New filings show up within the hour.
+
+| Result | |
+|---|---|
+| AI sentences that are checkable claims | **15%** of 1,177 (15 companies, 2 years) |
+| Best classifier (macro F1, 5-fold CV, 252 labels) | **0.73**, embeddings + logistic regression |
+| Pipeline | Runs hourly on AWS, all in Terraform |
 
 ## Why
 
@@ -26,16 +38,17 @@ From the latest two 10-Ks of 15 large companies (1,177 AI sentences):
 
 ## Architecture
 
-```
-EventBridge (hourly) ─> Lambda poller ─> S3 raw/            (new 10-Ks from EDGAR)
-                                           │ S3 event
-                                           ▼
-                                   Lambda scorer (container: bge-small + classifier)
-                                           │
-                                           ├─> S3 results/{ticker}/{year}.json
-                                           └─> S3 public/data.json ─> CloudFront ─> site
-  failed 3x ─> SQS dead-letter queue ─> CloudWatch alarm ─> email
-                    └─> daily redrive Lambda replays them
+```mermaid
+flowchart LR
+  EB["EventBridge<br/>hourly"] --> P["Lambda<br/>poller"]
+  P -->|"new 10-Ks from EDGAR"| RAW[("S3<br/>raw/")]
+  RAW -->|"S3 event"| SC["Lambda scorer<br/>container: bge-small + classifier"]
+  SC --> RES[("S3<br/>results/")]
+  SC --> PUB[("S3<br/>public/data.json")]
+  PUB --> CF["CloudFront"] --> SITE["Live site"]
+  SC -. "failed 3x" .-> DLQ["SQS<br/>dead-letter queue"]
+  DLQ --> CW["CloudWatch alarm<br/>email"]
+  DLQ --> RD["Daily redrive<br/>Lambda"] -.-> SC
 ```
 
 - **Terraform** for all of it (`infra/`), with remote state in S3 and native state locking.
