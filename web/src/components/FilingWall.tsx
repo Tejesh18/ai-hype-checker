@@ -4,7 +4,6 @@ import { claimsFor } from "../lib/data";
 import { notes } from "../lib/notes";
 import { FilingSheet } from "./FilingSheet";
 import { Legend } from "./Highlight";
-import { UnderTheHood } from "./UnderTheHood";
 
 export function FilingWall({ data }: { data: SiteData }) {
   const [query, setQuery] = useState("");
@@ -15,42 +14,25 @@ export function FilingWall({ data }: { data: SiteData }) {
       .sort((a, b) => b.ai_sentences - a.ai_sentences);
   }, [data, query]);
 
-  // the headline number comes from the data, not a hard-coded claim
-  // both years of filings, the same 1,177 sentences the README reports
+  // both years of filings: the same 1,177 sentences the README reports
   const totals = data.companies.reduce(
     (t, c) => ({ ai: t.ai + c.ai_sentences + (c.prev?.ai_sentences ?? 0), ok: t.ok + c.concrete + (c.prev?.concrete ?? 0) }),
     { ai: 0, ok: 0 },
   );
   const share = totals.ai ? Math.round((100 * totals.ok) / totals.ai) : 0;
-  const apple = data.companies.find((c) => c.ticker === "AAPL");
-  const nvidia = data.companies.find((c) => c.ticker === "NVDA");
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-text">
-          <p className="kicker">From the last two annual reports of {data.companies.length} big companies, filed with the SEC</p>
-          <h1>
-            Only {share}% of what they say about AI is something you <mark className="concrete">can actually check</mark>.
-          </h1>
-          <p className="hero-sub">
-            Every big company says it's doing AI now. I read every AI sentence in their 10-K filings and marked each one
-            like you would with a highlighter: a claim you could check, a claim you couldn't, a risk warning, or
-            background. {totals.ai.toLocaleString()} sentences, {totals.ok.toLocaleString()} checkable.
-          </p>
-          <div className="cta">
-            <a className="btn primary" href="#/compare/AAPL/NVDA">Compare two companies</a>
-            <a className="btn" href="#wall">Browse every filing</a>
-          </div>
-        </div>
-        {apple && nvidia && (
-          <a className="hero-pair" href="#/compare/AAPL/NVDA" aria-label="Compare Apple and NVIDIA">
-            <FilingSheet company={apple} claims={claimsFor(data, apple)} />
-            <FilingSheet company={nvidia} claims={claimsFor(data, nvidia)} />
-          </a>
-        )}
-      </section>
-      <div id="wall" />
+      <div className="intro">
+        <p>
+          Every big company says it's doing AI now. I wanted to know how much of that is real, so I went through what
+          they actually told the SEC in their annual reports, sentence by sentence, with a highlighter.
+        </p>
+        <p>
+          Short version: of {totals.ai.toLocaleString()} sentences about AI, {totals.ok} ({share}%) are claims you could
+          actually check. <a href="#/compare/AAPL/NVDA">Compare two companies &rarr;</a>
+        </p>
+      </div>
       <Legend />
       <input
         className="find"
@@ -73,7 +55,6 @@ export function FilingWall({ data }: { data: SiteData }) {
           </p>
         ))}
       </div>
-      <UnderTheHood data={data} />
     </>
   );
 }

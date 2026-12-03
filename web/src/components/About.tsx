@@ -1,4 +1,5 @@
 import type { SiteData } from "../types";
+import { PipelineDiagram } from "./PipelineDiagram";
 
 const METHOD_NAMES: Record<string, string> = {
   rules: "Keyword rules",
@@ -24,6 +25,10 @@ export function About({ data }: { data: SiteData }) {
         sentence that mentions AI, and marks it up with a model trained on {m.n} labeled sentences. A new filing shows
         up here a few minutes after it's filed.
       </p>
+      <figure className="pipeline">
+        <PipelineDiagram />
+        <figcaption>How it runs. All of it is defined in Terraform.</figcaption>
+      </figure>
       <p className="sub">
         How each approach did against the labeled sentences, {m.folds}-fold cross-validation (1.0 is perfect):
       </p>
