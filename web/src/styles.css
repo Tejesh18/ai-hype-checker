@@ -92,3 +92,21 @@ select, .btn { font: 15px var(--sans); padding: 6px 10px; border: 1px solid #c8c
   .page { grid-template-columns: 1fr; gap: 4px; }
   .hide-sm { display: none; }
 }
+
+/* compare two filings */
+.vs { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0 10px; font: 15px var(--sans); }
+.vs select { font: 15px var(--sans); padding: 6px 8px; border: 1px solid #c8c3b6; background: #fff; border-radius: 3px; }
+.vs span { color: var(--soft); font-style: italic; }
+.verdict { font-size: 21px; max-width: 760px; margin: 14px 0 6px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+.sheet.big .strokes { min-height: 180px; }
+.nums { display: grid; gap: 4px; margin: 12px 0 0; font: 14px var(--sans); }
+.nums > div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dotted var(--rule); padding: 3px 0; }
+.nums dt { color: var(--soft); } .nums dd { margin: 0; font-weight: 600; } .nums small { font-weight: 400; color: var(--faint); }
+.example { font-size: 15px; margin-top: 12px; }
+.example .label { font: 13px var(--sans); color: var(--soft); }
+.example a { font: 13px var(--sans); white-space: nowrap; }
+.share { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+.share button { font: 14px var(--sans); padding: 8px 14px; border: 1px solid #222; background: #fffdf8; border-radius: 3px; cursor: pointer; }
+.share button:first-child { background: #222; color: #fffdf8; }
+@media (max-width: 720px) { .pair { grid-template-columns: 1fr; } .verdict { font-size: 18px; } }

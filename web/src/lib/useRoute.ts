@@ -5,12 +5,14 @@ export type Route =
   | { page: "company"; ticker: string }
   | { page: "rankings" }
   | { page: "draft" }
-  | { page: "about" };
+  | { page: "about" }
+  | { page: "compare"; left?: string; right?: string };
 
 // Hash routes (#/c/WMT) because GitHub Pages can't rewrite paths to index.html.
 function parse(hash: string): Route {
-  const [page, arg] = hash.replace(/^#\/?/, "").split("/");
+  const [page, arg, arg2] = hash.replace(/^#\/?/, "").split("/");
   if (page === "c" && arg) return { page: "company", ticker: arg.toUpperCase() };
+  if (page === "compare") return { page: "compare", left: arg?.toUpperCase(), right: arg2?.toUpperCase() };
   if (page === "rankings" || page === "draft" || page === "about") return { page };
   return { page: "home" };
 }

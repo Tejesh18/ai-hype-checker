@@ -4,12 +4,14 @@ import { loadData } from "./lib/data";
 import { useRoute } from "./lib/useRoute";
 import { About } from "./components/About";
 import { CompanyPage } from "./components/CompanyPage";
+import { Compare } from "./components/Compare";
 import { DraftChecker } from "./components/DraftChecker";
 import { FilingWall } from "./components/FilingWall";
 import { Rankings } from "./components/Rankings";
 
 const NAV = [
   { href: "#/", page: "home", label: "The filings" },
+  { href: "#/compare", page: "compare", label: "Compare" },
   { href: "#/rankings", page: "rankings", label: "Rankings" },
   { href: "#/draft", page: "draft", label: "Check your own text" },
   { href: "#/about", page: "about", label: "About" },
@@ -44,6 +46,7 @@ export default function App() {
         {!data && !error && <p className="sub">Loading filings…</p>}
         {data && route.page === "home" && <FilingWall data={data} />}
         {data && route.page === "company" && <CompanyPage data={data} ticker={route.ticker} />}
+        {data && route.page === "compare" && <Compare data={data} left={route.left} right={route.right} />}
         {data && route.page === "rankings" && <Rankings data={data} />}
         {route.page === "draft" && <DraftChecker />}
         {data && route.page === "about" && <About data={data} />}
